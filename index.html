@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>格律 GRIDFORM — 主视觉生成引擎</title>
+<meta name="description" content="上传图片，挑选九套模板风格与八类基础版式，自由拖动排布、选择颜色与字体，实时生成海报主视觉，A/B 对比并高清导出。">
+<meta name="theme-color" content="#F4F4F2">
+<meta property="og:title" content="格律 GRIDFORM — 主视觉生成引擎">
+<meta property="og:description" content="一张图片，九套模板风格，八类版式，上百份素材。拖拽、调色、对比、导出，全部在本地完成。">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23101010'/%3E%3Crect x='17' y='17' width='11' height='11' fill='%23FF4D26'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/css/main.css">
+</head>
+<body>
+
+<!-- ============ 全局网格辅助线 ============ -->
+<div class="colguides" aria-hidden="true">
+  <span></span><span></span><span></span><span></span><span></span><span></span>
+  <span></span><span></span><span></span><span></span><span></span><span></span>
+</div>
+
+<!-- ============ 开场 ============ -->
+<div class="intro" id="intro" aria-hidden="true">
+  <div class="intro__inner">
+    <div class="intro__top mono">
+      <span>GRIDFORM®</span>
+      <span>POSTER ENGINE / V.03</span>
+    </div>
+    <div class="intro__center">
+      <div class="intro__num" id="introNum">000</div>
+      <div class="intro__bar"><i id="introBar"></i></div>
+    </div>
+    <div class="intro__bottom mono">
+      <span id="introMsg">LOADING TYPEFACES</span>
+      <span>31.23°N 121.47°E</span>
+    </div>
+  </div>
+</div>
+
+<!-- ============ 导航 ============ -->
+<header class="nav" id="nav">
+  <a class="brand" href="#top" aria-label="格律 GRIDFORM 首页">
+    <span class="brand__mark">格</span>
+    <span class="brand__txt">律<em>GRIDFORM</em></span>
+  </a>
+  <nav class="nav__links" id="navLinks" aria-label="页面导航">
+    <a href="#studio" data-nav="studio"><span class="mono">01</span>工作台</a>
+    <a href="#styles" data-nav="styles"><span class="mono">02</span>风格库</a>
+    <a href="#process" data-nav="process"><span class="mono">03</span>流程</a>
+  </nav>
+  <div class="nav__meta mono">
+    <span class="nav__ai">AI 生成</span>
+    <span class="dot" id="navDot"></span>
+    <span id="navState">IDLE</span>
+  </div>
+  <i class="nav__prog" id="navProg" aria-hidden="true"></i>
+</header>
+
+<main id="top">
+
+  <!-- ============ HERO ============ -->
+  <section class="hero">
+    <div class="hero__grid">
+      <div class="hero__left">
+        <p class="eyebrow mono"><i></i>POSTER ENGINE — 图像 / 版式 / 主视觉 <span class="eyebrow__ai">· 由 AI 生成</span></p>
+        <h1 class="hero__title">
+          <span class="ln"><span>一张图片</span></span>
+          <span class="ln"><span>一套语法</span></span>
+          <span class="ln"><span class="accent">一种秩序</span></span>
+        </h1>
+        <p class="hero__lede">
+          格律不替你决定风格。它把一张图片放进九套既定的模板风格里——网格、字级、色彩各就各位，
+          然后松开手：版式可以拖，颜色可以改，字体可以换，改动还能对比着看。
+        </p>
+        <div class="hero__actions">
+          <a href="#studio" class="btn btn--solid">
+            <span>开始生成</span>
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M2 12L12 2M12 2H4M12 2V10" stroke="currentColor" stroke-width="1.4"/></svg>
+          </a>
+          <button type="button" class="btn btn--ghost" id="heroBrowse"><span>浏览风格</span></button>
+        </div>
+        <div class="hero__meta mono">
+          <span><b id="metaStyles">9</b> 模板</span>
+          <span><b id="metaLayouts">24</b> 版式</span>
+          <span><b>03</b> 画幅</span>
+          <span><b>∞</b> 拖拽</span>
+        </div>
+      </div>
+
+      <aside class="hero__right" id="heroIndexWrap">
+        <div class="idx">
+          <div class="idx__head mono"><span>STYLE INDEX</span><span>9 SETS / 24 LAYOUTS</span></div>
+          <ol class="idx__list" id="heroIndex"></ol>
+          <div class="idx__foot mono">
+            <span>展开预览 · 载入才应用</span>
+            <span>2026 / V.03</span>
+          </div>
+        </div>
+        <div class="hero__spec mono">
+          <div><span>OUTPUT</span><span>PNG / JPG · UP TO 3×</span></div>
+          <div><span>RATIO</span><span>1:1.414 / 1:1 / 1.414:1</span></div>
+          <div><span>COMPARE</span><span>A / B · PIN &amp; SWITCH</span></div>
+          <div><span>ENGINE</span><span>CANVAS 2D · CLIENT SIDE</span></div>
+        </div>
+      </aside>
+    </div>
+    <div class="hero__scroll mono"><span>SCROLL</span><i></i></div>
+  </section>
+
+  <!-- ============ 跑马灯 ============ -->
+  <div class="marquee" aria-hidden="true">
+    <div class="marquee__track">
+      <span>格律 GRIDFORM</span><b>◆</b><span>九套模板风格 · 八类版式 · 百份素材</span><b>◆</b><span>DRAG TO RECOMPOSE</span><b>◆</b>
+      <span>纸 / 墨 / 强调 / 辅助</span><b>◆</b><span>A/B COMPARE · UNDO / REDO</span><b>◆</b>
+      <span>格律 GRIDFORM</span><b>◆</b><span>九套模板风格 · 八类版式 · 百份素材</span><b>◆</b><span>DRAG TO RECOMPOSE</span><b>◆</b>
+      <span>纸 / 墨 / 强调 / 辅助</span><b>◆</b><span>A/B COMPARE · UNDO / REDO</span><b>◆</b>
+    </div>
+  </div>
+
+  <!-- ============ 工作台 ============ -->
+  <section class="studio" id="studio">
+    <div class="sec-head">
+      <div class="sec-head__no mono">§ 01</div>
+      <h2 class="sec-head__title">工作台</h2>
+      <p class="sec-head__desc">左侧设定素材、风格、版式与文案，右侧实时预览。打开「自由排版」可拖动或微调图层；按「对比」把当前画面钉成 A，再切风格看 B。所有渲染都在你的浏览器内完成。</p>
+    </div>
+
+    <div class="studio__wrap">
+
+      <!-- 控制面板 -->
+      <aside class="panel" id="panel" aria-label="控制面板">
+        <div class="psteps" id="psteps" aria-label="面板步骤">
+          <button type="button" data-step="blkImg"><i>01</i>图像</button>
+          <button type="button" data-step="blkStyle"><i>02</i>风格</button>
+          <button type="button" data-step="blkLayout"><i>03</i>版式</button>
+          <button type="button" data-step="blkText"><i>04</i>文案</button>
+          <button type="button" data-step="blkFree"><i>05</i>图层</button>
+          <button type="button" data-step="blkAdv"><i>06</i>高级</button>
+        </div>
+
+        <div class="panel__block" id="blkImg">
+          <div class="panel__head mono"><span>01 / 图像</span><span>本地生成</span></div>
+
+          <button class="import" id="btnImport" type="button" aria-label="导入图片">
+            <span class="import__icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5M4 15v3.5A1.5 1.5 0 005.5 20h13a1.5 1.5 0 001.5-1.5V15" stroke="currentColor" stroke-width="1.6"/>
+              </svg>
+            </span>
+            <span class="import__txt">
+              <b id="importTitle">导入图片</b>
+              <em class="mono" id="importSub">JPG · PNG · WEBP · 拖拽 / 粘贴</em>
+            </span>
+            <span class="import__cta mono" id="importCta">选择文件 ↗</span>
+          </button>
+          <input type="file" id="file" accept="image/*" hidden>
+
+          <div class="preview" id="preview" hidden>
+            <img id="thumb" alt="当前图片预览">
+            <div class="preview__meta">
+              <span class="mono" id="fileName">file.jpg</span>
+              <span class="mono" id="fileSize">0 KB</span>
+            </div>
+          </div>
+
+          <!-- 图片操作工具条（裁剪 / 编辑 / 透明度 / 删除） -->
+          <div class="imgtool" id="imgToolbar" hidden>
+            <div class="imgtool__row">
+              <button class="btn btn--line btn--tiny" id="btnCropOpen" type="button">✂ 裁剪</button>
+              <button class="btn btn--ghost btn--tiny" id="btnDelImg" type="button" title="删除已导入图片">删除</button>
+              <span class="imgtool__state mono" id="cropState">未裁剪</span>
+            </div>
+
+            <div class="ctrl">
+              <span class="ctrl__label mono">透明度 <em id="imgOpacityVal">100%</em></span>
+              <input type="range" id="imgOpacity" min="0" max="100" step="1" value="100">
+            </div>
+
+            <div class="ctrl">
+              <span class="ctrl__label mono">滤镜</span>
+              <div class="seg seg--sm" id="imgFilterSeg" role="group" aria-label="图片滤镜">
+                <button type="button" data-filter="none" class="mono is-on" aria-pressed="true">原图</button>
+                <button type="button" data-filter="gray" class="mono" aria-pressed="false">灰度</button>
+                <button type="button" data-filter="duotone" class="mono" aria-pressed="false">双色</button>
+                <button type="button" data-filter="invert" class="mono" aria-pressed="false">反色</button>
+                <button type="button" data-filter="blur" class="mono" aria-pressed="false">模糊</button>
+              </div>
+            </div>
+
+            <div class="ctrl">
+              <span class="ctrl__label mono">亮度 <em id="imgBrightVal">0</em></span>
+              <input type="range" id="imgBright" min="-100" max="100" step="1" value="0">
+            </div>
+            <div class="ctrl">
+              <span class="ctrl__label mono">对比度 <em id="imgContrastVal">0</em></span>
+              <input type="range" id="imgContrast" min="-100" max="100" step="1" value="0">
+            </div>
+            <div class="ctrl">
+              <span class="ctrl__label mono">饱和度 <em id="imgSatVal">100%</em></span>
+              <input type="range" id="imgSat" min="0" max="200" step="1" value="100">
+            </div>
+
+            <button class="btn btn--ghost btn--tiny" id="btnResetImg" type="button" style="margin-top:8px;">重置全部调整</button>
+          </div>
+
+          <!-- 图片精加工（主色提取 / 色块图 / 双色调） -->
+          <div class="refine" id="refinePanel">
+            <div class="mats__head">
+              <span class="mono samples__label">图片精加工 / 色块 · 双色调</span>
+              <span class="mono refine__badge" id="refineBadge">—</span>
+            </div>
+
+            <div class="refine__stage">
+              <div class="refine__canvas-wrap" id="refineWrap">
+                <canvas id="refineCanvas" width="240" height="320"></canvas>
+                <div class="refine__placeholder mono" id="refinePlaceholder">
+                  <span>精加工预览</span>
+                  <em>导入图片后生成色块 / 双色调图</em>
+                </div>
+                <div class="refine__loading mono" id="refineLoading" hidden>生成中 …</div>
+              </div>
+            </div>
+
+            <div class="ctrl">
+              <span class="ctrl__label mono">色块精度 <em id="refineBlockVal">16</em></span>
+              <input type="range" id="refineBlock" min="4" max="64" step="4" value="16">
+            </div>
+
+            <div class="colorrow">
+              <label class="colorField">
+                <span class="mono">暗部色 / DARK</span>
+                <span class="colorField__in"><input type="color" id="refineDark" value="#160A0A"><code id="refineDarkHex">#160A0A</code></span>
+              </label>
+              <label class="colorField">
+                <span class="mono">亮部色 / LIGHT</span>
+                <span class="colorField__in"><input type="color" id="refineLight" value="#E33A2B"><code id="refineLightHex">#E33A2B</code></span>
+              </label>
+            </div>
+
+            <div class="ctrl">
+              <span class="ctrl__label mono">双色调精度 <em id="refineLevelsVal">16</em></span>
+              <input type="range" id="refineLevels" min="2" max="64" step="2" value="16">
+            </div>
+
+            <div class="free__acts">
+              <button class="btn btn--line btn--tiny" id="btnGenBlock" type="button">生成色块图</button>
+              <button class="btn btn--line btn--tiny" id="btnGenDuotone" type="button">生成双色调</button>
+            </div>
+            <button class="btn btn--solid btn--tiny" id="btnApplyRefine" type="button" style="margin-top:8px;">应用为当前图片</button>
+            <p class="panel__hint mono" id="refineHint">先导入图片，点「生成色块图」提取主色块；再点「生成双色调」把暗部/亮部分别映射为两种颜色（如经典红黑）。调整精度或颜色后需重新生成。</p>
+          </div>
+
+          <div class="mats">
+            <div class="mats__head">
+              <span class="mono samples__label">素材生成 / 100+ 素材池</span>
+              <button class="mono mats__shuffle" id="btnMats" type="button">换一组 ↻</button>
+            </div>
+            <div class="mats__grid" id="mats"></div>
+          </div>
+        </div>
+
+        <span id="styles" aria-hidden="true"></span>
+        <div class="panel__block" id="blkStyle">
+          <div class="panel__head mono"><span>02 / 风格</span><span id="setCount">9 SETS</span></div>
+          <div class="presets" id="presetList" role="group" aria-label="风格预设"></div>
+          <p class="panel__hint mono">点击即切换 · 缩略图随素材与配色实时重绘 · [ ] 键快速前后切换</p>
+        </div>
+
+        <div class="panel__block" id="blkLayout">
+          <div class="panel__head mono"><span>03 / 版式</span><span id="layoutName">CLASSIC</span></div>
+
+          <div class="ctrl">
+            <span class="ctrl__label mono">画幅比例</span>
+            <div class="seg" id="ratioSeg" role="group" aria-label="画幅比例">
+              <button data-ratio="p" class="is-on" aria-pressed="true">竖版<span class="mono">1:1.41</span></button>
+              <button data-ratio="s" aria-pressed="false">方版<span class="mono">1:1</span></button>
+              <button data-ratio="l" aria-pressed="false">横版<span class="mono">1.41:1</span></button>
+            </div>
+          </div>
+
+          <div class="ctrl">
+            <span class="ctrl__label mono">基础版式 <em id="layoutHint"></em></span>
+            <div class="layoutGrid" id="layoutGrid" role="group" aria-label="基础版式"></div>
+          </div>
+
+          <div class="ctrl">
+            <span class="ctrl__label mono">构图焦点 <em id="focalHint">改变主体位置与留白</em></span>
+            <label class="switch switch--row" style="margin-bottom:10px;">
+              <input type="checkbox" id="focalToggle" checked>
+              <i aria-hidden="true"></i><span class="mono">启用焦点（关闭后拖动 / 缩放版面）</span>
+            </label>
+            <div class="focal" id="focal" role="radiogroup" aria-label="构图焦点">
+              <button type="button" role="radio" aria-checked="false" aria-label="焦点 左上" data-fx="0" data-fy="0"></button>
+              <button type="button" role="radio" aria-checked="false" aria-label="焦点 中上" data-fx=".5" data-fy="0"></button>
+              <button type="button" role="radio" aria-checked="false" aria-label="焦点 右上" data-fx="1" data-fy="0"></button>
+              <button type="button" role="radio" aria-checked="false" aria-label="焦点 左中" data-fx="0" data-fy=".5"></button>
+              <button type="button" role="radio" aria-checked="true" aria-label="焦点 正中" data-fx=".5" data-fy=".5" class="is-on"></button>
+              <button type="button" role="radio" aria-checked="false" aria-label="焦点 右中" data-fx="1" data-fy=".5"></button>
+              <button type="button" role="radio" aria-checked="false" aria-label="焦点 左下" data-fx="0" data-fy="1"></button>
+              <button type="button" role="radio" aria-checked="false" aria-label="焦点 中下" data-fx=".5" data-fy="1"></button>
+              <button type="button" role="radio" aria-checked="false" aria-label="焦点 右下" data-fx="1" data-fy="1"></button>
+            </div>
+            <p class="panel__hint mono" id="focalModeHint" style="margin-top:8px;">开启：点画布取景或九宫格选焦点；关闭：左键拖动整体海报、滚轮缩放、双击复位。</p>
+          </div>
+
+          <div class="ctrl ctrl--row">
+            <label class="switch">
+              <input type="checkbox" id="editToggle">
+              <i aria-hidden="true"></i><span class="mono">自由排版</span>
+            </label>
+            <button class="btn btn--line btn--tiny" id="btnResetPos" type="button" title="清除四个图层的位移（可撤销）">复位图层</button>
+          </div>
+
+          <p class="panel__hint mono" id="editHint">开启后，可直接拖动画面中的主图 / 标题 / 副标 / 注释框。</p>
+
+          <div class="layers" id="layers" hidden>
+            <div class="layers__head mono"><span>图层 / LAYERS</span><span>显隐 · 锁定</span></div>
+            <div class="layers__row" data-layer="img">
+              <button class="layers__name" type="button" data-act="sel"><b>主图</b><em class="mono">IMAGE</em></button>
+              <button class="layers__btn" type="button" data-act="vis" aria-pressed="true" aria-label="显示主图" title="显示 / 隐藏"></button>
+              <button class="layers__btn" type="button" data-act="lock" aria-pressed="false" aria-label="锁定主图" title="锁定 / 解锁"></button>
+            </div>
+            <div class="layers__row" data-layer="title">
+              <button class="layers__name" type="button" data-act="sel"><b>标题</b><em class="mono">TITLE</em></button>
+              <button class="layers__btn" type="button" data-act="vis" aria-pressed="true" aria-label="显示标题" title="显示 / 隐藏"></button>
+              <button class="layers__btn" type="button" data-act="lock" aria-pressed="false" aria-label="锁定标题" title="锁定 / 解锁"></button>
+            </div>
+            <div class="layers__row" data-layer="sub">
+              <button class="layers__name" type="button" data-act="sel"><b>副标</b><em class="mono">SUB</em></button>
+              <button class="layers__btn" type="button" data-act="vis" aria-pressed="true" aria-label="显示副标题" title="显示 / 隐藏"></button>
+              <button class="layers__btn" type="button" data-act="lock" aria-pressed="false" aria-label="锁定副标题" title="锁定 / 解锁"></button>
+            </div>
+            <div class="layers__row" data-layer="meta">
+              <button class="layers__name" type="button" data-act="sel"><b>注释</b><em class="mono">META</em></button>
+              <button class="layers__btn" type="button" data-act="vis" aria-pressed="true" aria-label="显示注释" title="显示 / 隐藏"></button>
+              <button class="layers__btn" type="button" data-act="lock" aria-pressed="false" aria-label="锁定注释" title="锁定 / 解锁"></button>
+            </div>
+            <p class="layers__tip mono">选中图层后 ↑↓←→ 微调 1%，Shift + 方向键 5%，Esc 取消选中。</p>
+          </div>
+
+          <div class="saved">
+            <div class="saved__head">
+              <span class="mono">我的版式 / SAVED</span>
+              <span class="mono" id="savedCount">00</span>
+            </div>
+            <div class="saved__list" id="savedList"></div>
+            <button class="btn btn--line saved__save" id="btnSaveLayout" type="button">
+              <span>保存当前版式</span>
+              <svg width="13" height="13" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M3 2h6l2 2v8H3V2zm2 0v4h4V2M4.5 12V8.5h5V12" stroke="currentColor" stroke-width="1.1"/></svg>
+            </button>
+            <div class="saveform" id="saveForm" hidden>
+              <input id="saveName" maxlength="16" placeholder="给这套版式起个名字" spellcheck="false" aria-label="版式名称">
+              <button id="saveOk" class="btn btn--solid btn--tiny" type="button">存入</button>
+              <button id="saveCancel" class="btn btn--ghost btn--tiny" type="button">取消</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel__block" id="blkText">
+          <div class="panel__head mono"><span>04 / 文案</span><span id="textCount">0 / 24</span></div>
+          <label class="field">
+            <span class="mono">主标题</span>
+            <textarea id="inpTitle" rows="2" maxlength="24" spellcheck="false"></textarea>
+          </label>
+          <label class="field">
+            <span class="mono">副标题 / 英文</span>
+            <input id="inpSub" type="text" maxlength="42" spellcheck="false">
+          </label>
+          <label class="field">
+            <span class="mono">备注行</span>
+            <input id="inpMeta" type="text" maxlength="42" spellcheck="false">
+          </label>
+          <p class="fit mono" id="textFit">—</p>
+        </div>
+
+        <div class="panel__block" id="blkFree">
+          <div class="panel__head mono"><span>05 / 自由图层</span><span>重叠编排</span></div>
+          <div class="free__acts">
+            <button class="btn btn--line btn--tiny" id="btnAddText" type="button">＋ 文本</button>
+            <button class="btn btn--line btn--tiny" id="btnAddImg" type="button">＋ 图片</button>
+            <button class="btn btn--line btn--tiny" id="btnAddShape" type="button">＋ 形状</button>
+            <button class="btn btn--ghost btn--tiny" id="btnClearFree" type="button">清空</button>
+          </div>
+          <div class="free__shapes" id="freeShapeMenu" hidden>
+            <button type="button" data-shape="rect">矩形</button>
+            <button type="button" data-shape="ellipse">椭圆</button>
+            <button type="button" data-shape="triangle">三角</button>
+            <button type="button" data-shape="diamond">菱形</button>
+            <button type="button" data-shape="ring">圆环</button>
+            <button type="button" data-shape="line">直线</button>
+            <button type="button" data-shape="star">星形</button>
+          </div>
+          <div class="layers__head mono" style="margin-top:10px;"><span>图层 / STACK</span><span>点选可编辑</span></div>
+          <div class="free__list" id="freeLayers"></div>
+          <p class="panel__hint mono">多图多文本多形状可自由重叠 · ↑↓ 调整层级 · 选中后下方编辑属性</p>
+        </div>
+
+        <!-- 自由图层属性编辑 -->
+        <div class="panel__block" id="freeProps" hidden>
+          <div class="panel__head mono"><span>属性 / PROPS</span><span id="freePropsKind">文本属性</span></div>
+
+          <div id="freePropText">
+            <label class="field">
+              <span class="mono">文本内容</span>
+              <textarea id="freePropContent" rows="2" spellcheck="false"></textarea>
+            </label>
+          </div>
+
+          <div class="ctrl" id="freePropSize">
+            <span class="ctrl__label mono">字号 <em id="freePropSizeVal">20%</em></span>
+            <input type="range" id="freePropSizeRange" min="5" max="60" step="1">
+          </div>
+
+          <div class="ctrl" id="freePropColor">
+            <span class="ctrl__label mono">颜色 <em id="freePropColorVal">#101010</em></span>
+            <span class="colorField__in">
+              <input type="color" id="freePropColorInput" value="#101010">
+              <code id="freePropColorHex">#101010</code>
+            </span>
+          </div>
+
+          <div id="freePropShape">
+            <div class="altrow">
+              <label class="switch"><input type="checkbox" id="freePropFill"><i aria-hidden="true"></i><span class="mono">填充</span></label>
+              <label class="switch"><input type="checkbox" id="freePropBorder"><i aria-hidden="true"></i><span class="mono">描边</span></label>
+            </div>
+            <div class="colorrow" style="margin-top:10px;">
+              <label class="colorField">
+                <span class="mono">描边色</span>
+                <span class="colorField__in"><input type="color" id="freePropBorderColor" value="#101010"><code id="freePropBorderColorVal">#101010</code></span>
+              </label>
+            </div>
+            <div class="ctrl" style="margin-top:10px;">
+              <span class="ctrl__label mono">圆角 <em id="freePropRadiusVal">0%</em></span>
+              <input type="range" id="freePropRadius" min="0" max="50" step="1">
+            </div>
+            <div class="ctrl">
+              <span class="ctrl__label mono">描边粗细 <em id="freePropLwVal">4%</em></span>
+              <input type="range" id="freePropLw" min="1" max="20" step="1">
+            </div>
+          </div>
+        </div>
+
+        <details class="adv" id="blkAdv">
+          <summary>
+            <span class="mono">06 / 高级</span>
+            <span class="adv__right mono"><i class="adv__dot" id="advDot"></i>色彩 · 字体 <b id="advChev">＋</b></span>
+          </summary>
+          <div class="adv__body">
+
+            <div class="panel__block panel__block--inner">
+              <div class="panel__head mono"><span>色彩 / COLOR</span><span>FREE</span></div>
+
+              <div class="ctrl">
+                <span class="ctrl__label mono">强调色</span>
+                <div class="swatches" id="swatches" role="group" aria-label="强调色">
+                  <button type="button" data-accent="#FF4D26" style="--sw:#FF4D26" aria-label="朱红 #FF4D26"><span>朱红</span></button>
+                  <button type="button" data-accent="#C6FF2E" style="--sw:#C6FF2E" aria-label="荧光 #C6FF2E"><span>荧光</span></button>
+                  <button type="button" data-accent="#1B3FD8" style="--sw:#1B3FD8" aria-label="电蓝 #1B3FD8"><span>电蓝</span></button>
+                  <button type="button" data-accent="#16B8A6" style="--sw:#16B8A6" aria-label="青绿 #16B8A6"><span>青绿</span></button>
+                  <label class="swatch-free" title="自定义强调色">
+                    <input type="color" id="colAccent" value="#FF4D26" aria-label="自定义强调色">
+                    <span>自定</span>
+                  </label>
+                </div>
+              </div>
+
+              <div class="colorrow">
+                <label class="colorField">
+                  <span class="mono">纸色 / PAPER</span>
+                  <span class="colorField__in"><input type="color" id="colPaper" value="#F2F2EE" aria-label="纸色"><code id="paperHex">#F2F2EE</code></span>
+                </label>
+                <label class="colorField">
+                  <span class="mono">墨色 / INK</span>
+                  <span class="colorField__in"><input type="color" id="colInk" value="#14140F" aria-label="墨色"><code id="inkHex">#14140F</code></span>
+                </label>
+              </div>
+
+              <div class="altrow">
+                <label class="switch">
+                  <input type="checkbox" id="altToggle">
+                  <i aria-hidden="true"></i><span class="mono">辅助色</span>
+                </label>
+                <span class="colorField__in colorField__in--sm">
+                  <input type="color" id="colAlt" value="#7C5CFF" aria-label="辅助色">
+                  <code id="altHex">#7C5CFF</code>
+                </span>
+              </div>
+
+              <div class="ratio" id="ratioRow" aria-live="polite">
+                <span class="mono">对比度 / CONTRAST</span>
+                <span class="ratio__val mono" id="ratioVal">—</span>
+              </div>
+              <button class="btn btn--line btn--tiny ratio__fix" id="btnFixAccent" type="button" hidden>压暗强调色至 4.5:1</button>
+
+              <p class="note" id="colorNote" role="status" hidden></p>
+            </div>
+
+            <div class="panel__block panel__block--inner">
+              <div class="panel__head mono"><span>字体 / TYPE</span><span>FREE</span></div>
+              <label class="field field--sel">
+                <span class="mono">标题字体</span>
+                <select id="fontD"></select>
+              </label>
+              <label class="field field--sel">
+                <span class="mono">正文字体</span>
+                <select id="fontB"></select>
+              </label>
+              <label class="field field--sel">
+                <span class="mono">注释字体</span>
+                <select id="fontN"></select>
+              </label>
+              <p class="note" id="fontNote" role="status" hidden></p>
+            </div>
+
+            <div class="panel__block panel__block--inner">
+              <div class="panel__head mono"><span>界面 / VIEW</span><span>PREFS</span></div>
+              <label class="switch switch--row">
+                <input type="checkbox" id="guideToggle">
+                <i aria-hidden="true"></i><span class="mono">画布安全区辅助线（不进入导出）</span>
+              </label>
+            </div>
+
+          </div>
+        </details>
+
+      </aside>
+
+      <!-- 预览舞台 -->
+      <div class="stage" id="stage">
+        <div class="stage__bar">
+          <div class="stage__bar-l mono">
+            <span class="live"><i></i>LIVE</span>
+            <span id="dims">1000 × 1414</span>
+            <span class="stage__cmpstate" id="cmpState" hidden>COMPARE A/B</span>
+          </div>
+          <div class="stage__bar-r">
+            <span class="mono" id="statusText">READY</span>
+            <div class="stage__tools" role="group" aria-label="编辑与预览工具">
+              <button class="iconbtn" id="btnUndo" type="button" title="撤销 (Ctrl+Z)" aria-label="撤销" disabled>
+                <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M6 4L2.5 7.5 6 11M2.5 7.5H10a3.5 3.5 0 010 7H8" stroke="currentColor" stroke-width="1.3"/></svg>
+              </button>
+              <button class="iconbtn" id="btnRedo" type="button" title="重做 (Ctrl+Shift+Z)" aria-label="重做" disabled>
+                <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M10 4l3.5 3.5L10 11M13.5 7.5H6a3.5 3.5 0 000 7h2" stroke="currentColor" stroke-width="1.3"/></svg>
+              </button>
+              <button class="iconbtn iconbtn--cmp" id="btnCompare" type="button" title="A/B 对比" aria-label="A/B 对比" aria-pressed="false">
+                <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="1.5" y="2.5" width="5.5" height="11" stroke="currentColor" stroke-width="1.2"/><rect x="9" y="2.5" width="5.5" height="11" stroke="currentColor" stroke-width="1.2" stroke-dasharray="2 2"/></svg>
+              </button>
+              <button class="iconbtn" id="btnFull" type="button" title="全屏预览 (F)" aria-label="全屏预览">
+                <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2 6V2h4M14 10v4h-4M2 10v4h4M14 6V2h-4" stroke="currentColor" stroke-width="1.3"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="stage__canvas-wrap" id="stageWrap">
+          <div class="stage__marks" aria-hidden="true">
+            <i class="tl"></i><i class="tr"></i><i class="bl"></i><i class="br"></i>
+          </div>
+
+          <div class="canvas-holder" id="canvasHolder">
+            <canvas id="canvas" width="1000" height="1414" aria-label="主视觉预览画布"></canvas>
+            <div class="focalmark" id="focalMark" aria-hidden="true">
+              <i class="focalmark__h"></i><i class="focalmark__v"></i><span class="mono" id="focalVal">50 / 50</span>
+            </div>
+            <div class="editor" id="editor" hidden>
+              <div class="ed-box" data-layer="img" tabindex="0" role="button" aria-label="拖动主图"><span class="mono">主图 / IMAGE</span></div>
+              <div class="ed-box" data-layer="title" tabindex="0" role="button" aria-label="拖动标题"><span class="mono">标题 / TITLE</span></div>
+              <div class="ed-box" data-layer="sub" tabindex="0" role="button" aria-label="拖动副标题"><span class="mono">副标 / SUB</span></div>
+              <div class="ed-box" data-layer="meta" tabindex="0" role="button" aria-label="拖动注释"><span class="mono">注释 / META</span></div>
+              <i class="ed-snap ed-snap--v" id="snapV"></i>
+              <i class="ed-snap ed-snap--h" id="snapH"></i>
+            </div>
+            <div class="outmark" id="outMark" hidden aria-hidden="true">图层已在画布外</div>
+            <div class="viewbadge mono" id="viewBadge" hidden>视图 100%</div>
+          </div>
+
+          <!-- A / B 对比 -->
+          <div class="cmp" id="cmp" hidden>
+            <div class="cmp__pane">
+              <div class="cmp__tag mono"><b>A</b><span id="cmpAName">基准</span></div>
+              <div class="cmp__stage"><canvas id="cmpA"></canvas></div>
+            </div>
+            <div class="cmp__div" aria-hidden="true"><i></i></div>
+            <div class="cmp__pane">
+              <div class="cmp__tag mono"><b>B</b><span id="cmpBName">当前</span></div>
+              <div class="cmp__stage"><canvas id="cmpB"></canvas></div>
+            </div>
+            <div class="cmp__tools">
+              <span class="cmp__hint mono">切换风格 / 版式，B 实时更新</span>
+              <button class="btn btn--line btn--tiny" id="btnPinA" type="button">以当前为 A</button>
+              <button class="btn btn--line btn--tiny" id="btnCmpExit" type="button">退出对比</button>
+            </div>
+          </div>
+
+          <span class="stage__tag stage__tag--l mono">PREVIEW · FIT 100%</span>
+          <span class="stage__tag stage__tag--r mono" id="stageTagR">CLICK CANVAS TO SET FOCAL</span>
+          <div class="stage__empty" id="stageEmpty">
+            <span class="mono">NO SIGNAL</span>
+            <p>上传一张图片，开始生成</p>
+          </div>
+        </div>
+
+        <div class="stage__foot">
+          <div class="stage__meta mono">
+            <span id="presetName">01 / 瑞士网格 · 经典上下</span>
+            <span id="exportInfo">EXPORT 2000 × 2828 · PNG</span>
+          </div>
+          <div class="stage__acts">
+            <div class="seg seg--sm" id="scaleSeg" role="group" aria-label="导出倍率">
+              <button data-scale="1" class="mono" aria-pressed="false">1×</button>
+              <button data-scale="2" class="is-on mono" aria-pressed="true">2×</button>
+              <button data-scale="3" class="mono" aria-pressed="false">3×</button>
+            </div>
+            <div class="seg seg--sm seg--fmt" id="fmtSeg" role="group" aria-label="导出格式">
+              <button data-fmt="png" class="mono is-on" aria-pressed="true">PNG</button>
+              <button data-fmt="jpg" class="mono" aria-pressed="false">JPG</button>
+            </div>
+            <button class="btn btn--solid" id="btnExport">
+              <span>导出</span>
+              <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M7 1v8m0 0L3.8 5.8M7 9l3.2-3.2M2 11.5h10" stroke="currentColor" stroke-width="1.4"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ============ 流程 ============ -->
+  <section class="process" id="process">
+    <div class="sec-head">
+      <div class="sec-head__no mono">§ 02</div>
+      <h2 class="sec-head__title">三段式生成</h2>
+      <p class="sec-head__desc">先把素材归一化，再交给版式骨架，最后调色与排字。任何一步都可以推翻重来——每一步都进得了撤销栈。</p>
+    </div>
+
+    <div class="steps">
+      <article class="step">
+        <div class="step__no mono">01</div>
+        <h3>投喂素材</h3>
+        <p>上传任意分辨率、任意题材的照片，或直接取一张程序生成的素材。引擎按画幅自动裁切至焦点，焦点可在画布上直接点选。</p>
+        <ul class="step__list mono">
+          <li><span>处理</span><span>COVER-CROP + FOCAL</span></li>
+          <li><span>滤镜</span><span>DUOTONE / HALFTONE</span></li>
+        </ul>
+      </article>
+      <article class="step">
+        <div class="step__no mono">02</div>
+        <h3>编排版式</h3>
+        <p>九套模板风格、八类基础版式，再叠加九宫格构图焦点，组合出上百种画面结构。打开自由排版后，图层可拖动、可隐藏、可锁定、可用键盘微调，随时存成自己的版式。</p>
+        <ul class="step__list mono">
+          <li><span>版式</span><span>9 TEMPLATES × 8 LAYOUTS × 9 FOCAL</span></li>
+          <li><span>编辑</span><span>DRAG / NUDGE / LAYERS</span></li>
+        </ul>
+      </article>
+      <article class="step">
+        <div class="step__no mono">03</div>
+        <h3>定色导出</h3>
+        <p>纸、墨、强调、辅助四色自选，三档字体自由组合，强调色会实时报出与纸色的对比度。对比模式并排看两版，满意后导出 PNG 或 JPG。</p>
+        <ul class="step__list mono">
+          <li><span>色彩</span><span>4 ROLES · CONTRAST GUARD</span></li>
+          <li><span>输出</span><span>PNG / JPG · UP TO 3×</span></li>
+        </ul>
+      </article>
+    </div>
+  </section>
+
+</main>
+
+<footer class="foot" id="foot">
+  <div class="foot__top">
+    <div class="foot__brand">
+      <span class="foot__mark">格律</span>
+      <span class="mono">GRIDFORM POSTER ENGINE</span>
+      <p class="foot__mini">用最冷静的骨架，承载最克制的一个躁动点。</p>
+    </div>
+    <div class="foot__cols">
+      <div>
+        <span class="mono foot__t">关于</span>
+        <p>一个不联网的主视觉生成器：九套模板风格，八类版式，上百份素材，纸 / 墨 / 强调 / 辅助四色由你定。</p>
+      </div>
+      <div>
+        <span class="mono foot__t">快捷键</span>
+        <ul class="foot__keys mono">
+          <li><span>撤销 / 重做</span><span>CTRL+Z / ⇧CTRL+Z</span></li>
+          <li><span>前后风格</span><span>[ / ]</span></li>
+          <li><span>全屏预览</span><span>F</span></li>
+          <li><span>微调图层</span><span>↑↓←→ / ⇧</span></li>
+          <li><span>导出</span><span>⇧CTRL+E</span></li>
+        </ul>
+      </div>
+      <div>
+        <span class="mono foot__t">隐私</span>
+        <p>渲染、排版与导出都在本地完成。上传的图片只存在于这次会话的内存里，不会被发送到任何服务器。</p>
+      </div>
+    </div>
+  </div>
+  <div class="foot__bot mono">
+    <span>© 2026 GRIDFORM STUDIO</span>
+    <span>本网站由 AI 生成</span>
+    <span>31.2304° N / 121.4737° E</span>
+    <span>BUILD 03 · REV.1116</span>
+    <a href="#top">回到顶部 ↑</a>
+  </div>
+</footer>
+
+<!-- 全屏预览 -->
+<div class="lightbox" id="lightbox" hidden role="dialog" aria-modal="true" aria-label="主视觉全屏预览">
+  <div class="lightbox__bar mono">
+    <span id="lbTitle">PREVIEW</span>
+    <div class="lb__acts">
+      <button id="lbPrev" type="button" title="上一套风格 (←)">← 上一套</button>
+      <button id="lbNext" type="button" title="下一套风格 (→)">下一套 →</button>
+      <button id="lbZoom" type="button" title="切换适应 / 原始比例 (Z)">适应</button>
+      <button id="lbClose" type="button" aria-label="关闭预览">关闭 ✕</button>
+    </div>
+  </div>
+  <div class="lightbox__stage" id="lbStage"><img id="lbImg" alt="主视觉全屏预览"></div>
+  <div class="lightbox__foot mono">
+    <span id="lbMeta">1000 × 1414</span>
+    <span>← → 切换风格 · Z 缩放 · ESC 关闭</span>
+  </div>
+</div>
+
+<div class="toast mono" id="toast" role="status" aria-live="polite"></div>
+
+<!-- 图片裁剪弹层（PPT 式） -->
+<div class="cropbox" id="cropBox" hidden role="dialog" aria-modal="true" aria-label="裁剪图片">
+  <div class="cropbox__bar mono">
+    <span>裁剪图片 / CROP</span>
+    <span class="cropbox__dim" id="cropDim">100% × 100%</span>
+    <div class="lb__acts">
+      <button id="btnCropReset" type="button">复位</button>
+      <button id="btnCropCancel" type="button">取消</button>
+      <button id="btnCropOk" type="button" class="btn--solid">确定裁剪</button>
+    </div>
+  </div>
+  <div class="cropbox__stage" id="cropStage">
+    <img id="cropImg" alt="裁剪预览" draggable="false">
+    <div class="crop-frame" id="cropFrame" data-mode="">
+      <i class="cf-h cf-n"></i><i class="cf-h cf-s"></i><i class="cf-v cf-w"></i><i class="cf-v cf-e"></i>
+      <i class="cf-corner cf-nw"></i><i class="cf-corner cf-ne"></i><i class="cf-corner cf-sw"></i><i class="cf-corner cf-se"></i>
+    </div>
+  </div>
+  <div class="cropbox__foot mono">
+    <span>拖动边框调整裁剪区域 · 拖内部移动 · 参考 PowerPoint 裁剪</span>
+  </div>
+</div>
+
+<script src="assets/js/lib.js"></script>
+<script src="assets/js/effects.js"></script>
+<script src="assets/js/materials.js"></script>
+<script src="assets/js/refine.js"></script>
+<script src="assets/js/presets.js"></script>
+<script src="assets/js/app.js"></script>
+</body>
+</html>

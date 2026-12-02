@@ -1,0 +1,18 @@
+# 备份文件
+*.bak.*
+assets.bak/
+
+# 截图与输出
+.shots/
+output/
+
+# 工作记录与临时文件
+.workbuddy/
+2.txt
+
+# 参考素材与文档
+思路.docx
+素材/
+格律GRIDFORM网站评估与优化建议.docx
+主页.png
+工作区.png
